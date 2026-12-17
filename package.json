@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "smoke": "node tests/smoke.mjs"
+    "smoke": "node tests/smoke.mjs",
+    "build": "node scripts/build-single.mjs",
+    "smoke:single": "node tests/smoke-single.mjs"
   },
   "devDependencies": {
     "jspdf": "^3.0.0"

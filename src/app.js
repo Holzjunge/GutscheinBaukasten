@@ -5,8 +5,13 @@ import { renderPreview } from './preview.js';
 const { jsPDF } = window.jspdf;
 const $ = (id) => document.getElementById(id);
 
+// In der Einzeldatei (dist/gutschein-baukasten.html) liegen Schriften und Bilder als Base64 im Dokument.
+const embedded = window.__EMBEDDED || {};
+const fromBase64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+
 const cache = new Map();
 const loadBinary = (path) => {
+  if (embedded[path]) return Promise.resolve(fromBase64(embedded[path]));
   if (!cache.has(path)) cache.set(path, fetch(path).then(r => {
     if (!r.ok) throw new Error(`${path}: ${r.status}`);
     return r.arrayBuffer();
@@ -17,7 +22,7 @@ const loadImage = (src) => new Promise((res, rej) => {
   const img = new Image();
   img.onload = () => res(img);
   img.onerror = () => rej(new Error(`Bild fehlt: ${src}`));
-  img.src = src;
+  img.src = embedded[src] ? `data:image/jpeg;base64,${embedded[src]}` : src;
 });
 
 function todayIso() {

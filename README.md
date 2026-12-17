@@ -18,11 +18,19 @@ python3 -m http.server 8000   # dann http://localhost:8000 öffnen
 ```
 (Direkt per Doppelklick auf `index.html` geht nicht, weil Browser dann keine Module laden.)
 
+## Einzeldatei für Tablet/Handy (ohne Internet)
+`dist/gutschein-baukasten.html` enthält alles (Grafiken, Schriften, PDF-Bibliothek) und läuft ohne Server und ohne Netz.
+Datei aufs Gerät schicken (WhatsApp, Mail, Drive), im Chrome öffnen, fertig. Neu bauen nach Änderungen:
+```bash
+npm run build
+```
+
 ## Tests
 ```bash
 npm install
 npm test          # Layout, Text, PDF
 npm run smoke     # Browser-Test mit Playwright, braucht pdfinfo/pdftotext
+npm run smoke:single  # Test der Einzeldatei (nach npm run build)
 ```
 
 ## Veröffentlichen (GitHub Pages)
