@@ -60,7 +60,22 @@ try {
   await page.selectOption('#titleChoice', { label: 'Eigener Text' });
   assert.ok(await page.isVisible('#titleCustom'));
 
+  assert.equal((await page.textContent('#status')).trim(), 'Bereit.');
   assert.deepEqual(errors, []);
+
+  // Hängt das Laden der Schriften (z. B. in manchen Handy-Browsern), muss der Button trotzdem frei werden
+  const hang = await browser.newPage();
+  await hang.addInitScript(() => { document.fonts.load = () => new Promise(() => {}); });
+  await hang.goto(url);
+  await hang.waitForSelector('#download:not([disabled])', { timeout: 10000 });
+  assert.equal((await hang.textContent('#status')).trim(), 'Bereit.');
+
+  // Fehlt eine Datei, muss das sichtbar gemeldet werden statt den Button still blass zu lassen
+  const miss = await browser.newPage();
+  await miss.route('**/fonts/Michroma-Regular.ttf', r => r.fulfill({ status: 404, body: '' }));
+  await miss.goto(url);
+  await miss.waitForFunction(() => /Fehler beim Laden/.test(document.getElementById('status').textContent), null, { timeout: 10000 });
+  assert.match(await miss.textContent('#status'), /Michroma-Regular\.ttf/);
   console.log('smoke ok');
 } finally {
   await browser.close();

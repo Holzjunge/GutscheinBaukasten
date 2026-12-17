@@ -42,9 +42,10 @@ function readState() {
 
 async function main() {
   $('date').value = todayIso();
-  await Promise.all([
-    ...Object.keys(FONT_FILES).map(k => document.fonts.load(`16px gb-${k}`)),
-  ]);
+  // Hängt das Laden der Schriften, nach 4 s weitermachen: das PDF bettet die Schriften selbst ein,
+  // nur die Vorschau würde dann kurz eine Ersatzschrift zeigen.
+  const fontsReady = Promise.all(Object.keys(FONT_FILES).map(k => document.fonts.load(`16px gb-${k}`))).catch(() => {});
+  await Promise.race([fontsReady, new Promise((r) => setTimeout(r, 4000))]);
   const { measure, isSupported } = await createMeasure(jsPDF, loadBinary);
   const images = {
     'assets/innen-header.jpg': await loadImage('assets/innen-header.jpg'),
@@ -83,10 +84,13 @@ async function main() {
 
   update();
   $('download').disabled = false;
+  $('status').textContent = 'Bereit.';
+  // Vorschau nachziehen, sobald die Schriften doch noch da sind
+  fontsReady.then(schedule);
 }
 
 main().catch((e) => {
   console.error(e);
-  $('warning').textContent = `Fehler beim Laden: ${e.message}`;
-  $('warning').hidden = false;
+  $('status').textContent = `Fehler beim Laden: ${e.message}`;
+  $('status').classList.add('error');
 });

@@ -22,6 +22,8 @@ input[type=text], input[type=date], select, textarea { font: inherit; padding: 8
 textarea { resize: vertical; }
 button { font: inherit; font-weight: 700; padding: 12px; border: 0; border-radius: 8px; background: var(--honey); color: #fff; cursor: pointer; }
 button:disabled { opacity: .5; cursor: wait; }
+#status { margin: 0; font-size: .85rem; text-align: center; }
+#status.error { color: #b00020; font-weight: 600; }
 #warning { margin: 0; padding: 8px; background: #fde8c8; border-radius: 6px; font-size: .9rem; }
 .previews { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
 figure { margin: 0; flex: 1 1 240px; max-width: 340px; }
@@ -61,6 +63,7 @@ für einen Alpaka Spaziergang</textarea>
       </label>
       <p id="warning" role="status" hidden>Text gekürzt: er passt nicht mehr auf die Seite.</p>
       <button id="download" type="button" disabled>PDF erstellen</button>
+      <p id="status" role="status">Lädt …</p>
     </form>
     <section class="previews" aria-label="Vorschau">
       <figure><canvas id="previewInnen"></canvas><figcaption>Innen</figcaption></figure>
@@ -778,9 +781,10 @@ function readState() {
 
 async function main() {
   $('date').value = todayIso();
-  await Promise.all([
-    ...Object.keys(FONT_FILES).map(k => document.fonts.load(`16px gb-${k}`)),
-  ]);
+  // Hängt das Laden der Schriften, nach 4 s weitermachen: das PDF bettet die Schriften selbst ein,
+  // nur die Vorschau würde dann kurz eine Ersatzschrift zeigen.
+  const fontsReady = Promise.all(Object.keys(FONT_FILES).map(k => document.fonts.load(`16px gb-${k}`))).catch(() => {});
+  await Promise.race([fontsReady, new Promise((r) => setTimeout(r, 4000))]);
   const { measure, isSupported } = await createMeasure(jsPDF, loadBinary);
   const images = {
     'assets/innen-header.jpg': await loadImage('assets/innen-header.jpg'),
@@ -819,12 +823,15 @@ async function main() {
 
   update();
   $('download').disabled = false;
+  $('status').textContent = 'Bereit.';
+  // Vorschau nachziehen, sobald die Schriften doch noch da sind
+  fontsReady.then(schedule);
 }
 
 main().catch((e) => {
   console.error(e);
-  $('warning').textContent = `Fehler beim Laden: ${e.message}`;
-  $('warning').hidden = false;
+  $('status').textContent = `Fehler beim Laden: ${e.message}`;
+  $('status').classList.add('error');
 });
 
 })();
