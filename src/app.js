@@ -1,0 +1,87 @@
+import { buildLayout, fileName, CUSTOM_TITLE } from './layout.js';
+import { createMeasure, renderPdf, FONT_FILES } from './pdf.js';
+import { renderPreview } from './preview.js';
+
+const { jsPDF } = window.jspdf;
+const $ = (id) => document.getElementById(id);
+
+const cache = new Map();
+const loadBinary = (path) => {
+  if (!cache.has(path)) cache.set(path, fetch(path).then(r => {
+    if (!r.ok) throw new Error(`${path}: ${r.status}`);
+    return r.arrayBuffer();
+  }).then(b => new Uint8Array(b)));
+  return cache.get(path);
+};
+const loadImage = (src) => new Promise((res, rej) => {
+  const img = new Image();
+  img.onload = () => res(img);
+  img.onerror = () => rej(new Error(`Bild fehlt: ${src}`));
+  img.src = src;
+});
+
+function todayIso() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function readState() {
+  return {
+    titleChoice: $('titleChoice').value,
+    titleCustom: $('titleCustom').value,
+    body: $('body').value,
+    showAppointment: $('showAppointment').checked,
+    code: $('code').value,
+    date: $('date').value,
+  };
+}
+
+async function main() {
+  $('date').value = todayIso();
+  await Promise.all([
+    ...Object.keys(FONT_FILES).map(k => document.fonts.load(`16px gb-${k}`)),
+  ]);
+  const { measure, isSupported } = await createMeasure(jsPDF, loadBinary);
+  const images = {
+    'assets/innen-header.jpg': await loadImage('assets/innen-header.jpg'),
+    'assets/aussen.jpg': await loadImage('assets/aussen.jpg'),
+  };
+
+  let queued = false;
+  const update = () => {
+    $('titleCustomLabel').hidden = $('titleChoice').value !== CUSTOM_TITLE;
+    const { pages, truncated } = buildLayout(readState(), measure, isSupported);
+    renderPreview($('previewInnen'), pages[0], images);
+    renderPreview($('previewAussen'), pages[1], images);
+    $('warning').hidden = !truncated;
+  };
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; update(); });
+  };
+  $('form').addEventListener('input', schedule);
+  window.addEventListener('resize', schedule);
+
+  $('download').addEventListener('click', async () => {
+    const state = readState();
+    const { pages } = buildLayout(state, measure, isSupported);
+    const bytes = await renderPdf(jsPDF, loadBinary, pages);
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName(state);
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  });
+
+  update();
+  $('download').disabled = false;
+}
+
+main().catch((e) => {
+  console.error(e);
+  $('warning').textContent = `Fehler beim Laden: ${e.message}`;
+  $('warning').hidden = false;
+});

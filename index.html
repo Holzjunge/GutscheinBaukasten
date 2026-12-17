@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gutschein-Baukasten</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1>Gutschein-Baukasten</h1></header>
+  <main>
+    <form id="form" autocomplete="off" onsubmit="return false">
+      <label>Gutschein für
+        <select id="titleChoice">
+          <option value="einen Alpakaspaziergang">einen Alpakaspaziergang</option>
+          <option value="ein Alpakapicknick">ein Alpakapicknick</option>
+          <option value="deinen Geburtstag">deinen Geburtstag</option>
+          <option value="deine Feier">deine Feier</option>
+          <option value="__custom__">Eigener Text</option>
+        </select>
+      </label>
+      <label id="titleCustomLabel" hidden>Eigener Text
+        <input id="titleCustom" type="text" maxlength="60" placeholder="z. B. einen Reitausflug">
+      </label>
+      <label>Text
+        <textarea id="body" rows="8" placeholder="Frei wählbarer Text …">Gutschein
+
+für einen Alpaka Spaziergang</textarea>
+      </label>
+      <label class="check"><input id="showAppointment" type="checkbox" checked> Terminhinweis anzeigen</label>
+      <label>Gutscheincode
+        <input id="code" type="text" maxlength="40" placeholder="XXXXXXXXXXXXXXX">
+      </label>
+      <label>Ausgestellt am
+        <input id="date" type="date">
+      </label>
+      <p id="warning" role="status" hidden>Text gekürzt: er passt nicht mehr auf die Seite.</p>
+      <button id="download" type="button" disabled>PDF erstellen</button>
+    </form>
+    <section class="previews" aria-label="Vorschau">
+      <figure><canvas id="previewInnen"></canvas><figcaption>Innen</figcaption></figure>
+      <figure><canvas id="previewAussen"></canvas><figcaption>Außen</figcaption></figure>
+    </section>
+  </main>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
