@@ -1,0 +1,13 @@
+{
+  "name": "gutschein-baukasten",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "smoke": "node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "jspdf": "^3.0.0"
+  }
+}
