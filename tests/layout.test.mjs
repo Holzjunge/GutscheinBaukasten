@@ -56,7 +56,7 @@ test('Freitext liegt unter dem Titel, Terminhinweis abschaltbar', () => {
 
 test('Außenseite: feste Texte, Code, Datum, gedreht', () => {
   const p = build().pages[1];
-  for (const t of ['BEE TEAM ALPAKAS', '0151 241 831 84', 'info@bee-team-shop', 'www.bee-team.shop',
+  for (const t of ['BEE TEAM ALPAKAS', '0151 241 831 84', 'info@bee-team.shop', 'www.bee-team.shop',
     'Gutscheincode:', 'ABC123', 'ausgestellt am:', '07.06.2023', 'Der Gutschein ist 3 Jahre', 'gültig.']) {
     assert.ok(texts(p).some(o => o.text === t), t);
   }

@@ -122,7 +122,7 @@ export function buildLayout(state, measure, isSupported) {
 
   outOps.push(R('BEE TEAM ALPAKAS', OUT.leftAnchorX, 0, 'wide', head));
   outOps.push(R('0151 241 831 84', OUT.leftAnchorX, 1, 'wide', small));
-  outOps.push(R('info@bee-team-shop', OUT.leftAnchorX, 2, 'wide', small));
+  outOps.push(R('info@bee-team.shop', OUT.leftAnchorX, 2, 'wide', small));
   outOps.push(R('www.bee-team.shop', OUT.leftAnchorX, 3, 'wide', small));
 
   const code = oneLine(state.code, isSupported);
