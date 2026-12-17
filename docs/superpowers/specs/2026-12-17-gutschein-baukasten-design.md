@@ -14,7 +14,7 @@ Kein Server, keine Zahlung, keine Code-Prüfung/-Datenbank, keine Liste ausgeste
 
 ## Entscheidungen (vom Nutzer)
 - Hosting: öffentliches Repo, GitHub Pages; Nutzung durch Team per Link.
-- Ausgabe: 1 PDF, 2 Seiten (Seite 1 innen 17×24 cm, Seite 2 außen 14,8×20,9 cm, Außentexte um 180° gedreht wie in der Vorlage).
+- Ausgabe: 1 PDF, 2 Seiten (beide Seiten A4 hochkant, gleich groß; Vorlagen haben fast A4-Seitenverhältnis und werden gleichmäßig auf A4 skaliert; Außentexte um 180° gedreht wie in der Vorlage).
 - Titel „Gutschein für“ + Zeile 2: Dropdown (einen Alpakaspaziergang, ein Alpakapicknick, deinen Geburtstag, deine Feier) + „Eigener Text“.
 - Freitext darunter komplett frei (mehrzeilig).
 - Terminhinweis („Terminabsprache mit Gabo, Tel: 0151 24 183 184“) fest, per Häkchen abschaltbar.
