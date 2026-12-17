@@ -19,6 +19,10 @@ test('zwei A4-Seiten mit Hintergrundbildern', () => {
   const i0 = pages[0].ops.find(o => o.type === 'image');
   const i1 = pages[1].ops.find(o => o.type === 'image');
   assert.equal(i0.src, 'assets/innen-header.jpg');
+  // Position und Größe wie in der Vorlage (40.27 pt von oben, 480.83 x 181.24 pt), auf A4 skaliert
+  const k = A4.w / 481.931;
+  assert.ok(Math.abs(i0.y - 40.27 * k) < 0.1, `y=${i0.y}`);
+  assert.ok(Math.abs(i0.w - 480.83 * k) < 0.1 && Math.abs(i0.h - 181.24 * k) < 0.1);
   assert.equal(i1.src, 'assets/aussen.jpg');
   assert.deepEqual([i1.x, i1.y, i1.w, i1.h], [0, 0, A4.w, A4.h]);
 });
@@ -77,13 +81,19 @@ test('leere Felder erzeugen kein "undefined"', () => {
 });
 
 test('Windows-Zeilenumbrüche und Mehrfach-Leerzeilen', () => {
-  const { pages } = build({ body: '\r\n\r\na\r\n\r\n\r\n\r\nb\r\n' });
+  const { pages } = build({ body: '\r\n\r\na\r\n\r\n\r\n\r\nb\r\nc\r\n' });
   const lines = texts(pages[0]).filter(o => o.font === 'comic').map(o => o.text);
-  const ai = lines.indexOf('a'), bi = lines.indexOf('b');
-  assert.ok(ai >= 0 && bi > ai);
-  // eine Leerzeile dazwischen = doppelter Zeilenabstand
+  assert.ok(lines.includes('a') && lines.includes('b') && lines.includes('c'));
+  const a = find(pages[0], 'a'), b = find(pages[0], 'b'), c = find(pages[0], 'c');
+  const pitch = c.y - b.y;
+  assert.ok(pitch > 0);
+  assert.ok(Math.abs((b.y - a.y) - 2 * pitch) < 0.01); // genau eine Leerzeile dazwischen
+});
+
+test('Zeilenabstand bei Normalgröße = 20.04 pt der Vorlage (skaliert)', () => {
+  const { pages } = build({ body: 'a\nb' });
   const a = find(pages[0], 'a'), b = find(pages[0], 'b');
-  assert.ok(Math.abs((b.y - a.y) - 2 * (a.size * 1.25)) < 0.01);
+  assert.ok(Math.abs((b.y - a.y) - 20.04 * (A4.w / 481.931)) < 0.01);
 });
 
 test('Riesiger Text: Verkleinern, abgeschnitten, bleibt auf der Seite', () => {

@@ -13,17 +13,17 @@ export const TITLE_OPTIONS = ['einen Alpakaspaziergang', 'ein Alpakapicknick', '
 export const CUSTOM_TITLE = '__custom__';
 export const MIN_BODY_SIZE = 9;
 
-const LINE = 1.25; // Zeilenabstand Freitext (Faktor)
-
 // ---- Innenseite (Vorlagen-Punkte) ----
 const IN = {
   centerX: 240.97,
-  titleBaselines: [249.7, 283.5, 326.3], // Gutschein / für / <Auswahl>
+  header: { x: 0, y: 40.27, w: 480.83, h: 181.24 }, // Wabenbild (aus dem PDF-Inhalt der Vorlage)
+  titleBaselines: [248.88, 282.71, 325.57], // Gutschein / für / <Auswahl>
   titleRefWidth: 131.31,                 // Breite von "Gutschein" in der Vorlage
   titleMaxWidth: 400,
   bodyX: 32.56,
   bodyWidth: 416.8,
-  bodyFirstBaseline: 450.4,
+  bodyFirstBaseline: 450.29,
+  bodyPitch: 20.04,                      // Zeilenabstand bei Normalgröße
   bodyRefWidth: 240.58,                  // "für einen Alpaka Spaziergang"
   bodyMaxHeightWithAppt: 150,
   bodyMaxHeightNoAppt: 215,
@@ -41,7 +41,7 @@ const OUT = {
   codeMaxWidth: 140,
   logoRef: ['BEE TEAM ALPAKAS', 213.05],
   logoCenterX: 210.1,
-  logoBaseline: 535.2,
+  logoBaseline: 537.0,
 };
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -78,7 +78,7 @@ export function buildLayout(state, measure, isSupported) {
 
   // ------------------ Innenseite ------------------
   const sI = A4.w / TEMPLATE.innen.w;
-  const inOps = [{ type: 'image', src: 'assets/innen-header.jpg', x: 0, y: 0, w: A4.w, h: (657 / 1743) * A4.w }];
+  const inOps = [{ type: 'image', src: 'assets/innen-header.jpg', x: IN.header.x * sI, y: IN.header.y * sI, w: IN.header.w * sI, h: IN.header.h * sI }];
   const T = (text, x, y, font, size, align, rotate180 = false) =>
     ({ type: 'text', text, x, y, font, size, align, rotate180 });
 
@@ -95,11 +95,12 @@ export function buildLayout(state, measure, isSupported) {
 
   const bodyText = sanitizeText(state.body, isSupported);
   const bodyMax = sizeFor(measure, 'comic', ['für einen Alpaka Spaziergang', IN.bodyRefWidth]);
+  const lineFactor = IN.bodyPitch / bodyMax; // Abstand skaliert mit der Schriftgröße
   const fit = fitBody(
     bodyText, IN.bodyWidth, state.showAppointment ? IN.bodyMaxHeightWithAppt : IN.bodyMaxHeightNoAppt,
-    measure, { maxSize: bodyMax, minSize: MIN_BODY_SIZE, lineHeightFactor: LINE },
+    measure, { maxSize: bodyMax, minSize: MIN_BODY_SIZE, lineHeightFactor: lineFactor },
   );
-  const pitch = fit.size * LINE;
+  const pitch = fit.size * lineFactor;
   fit.lines.forEach((line, i) => {
     if (line !== '') inOps.push(T(line, IN.bodyX * sI, (IN.bodyFirstBaseline + i * pitch) * sI, 'comic', fit.size * sI, 'left'));
   });

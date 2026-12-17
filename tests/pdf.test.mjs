@@ -39,4 +39,5 @@ test('isSupported: Umlaute ja, Emoji nein', async () => {
   const { isSupported } = await createMeasure(jsPDF, loadBinary);
   assert.ok(isSupported('ä') && isSupported('ß') && isSupported('€') && isSupported('–'));
   assert.ok(!isSupported('🙂'));
+  assert.ok(!isSupported('\u00AD')); // weicher Trennstrich fehlt in Michroma
 });

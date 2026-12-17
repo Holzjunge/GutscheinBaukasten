@@ -1,7 +1,7 @@
 /** PDF-Erzeugung mit jsPDF und Textmessung (gleiche Schriften wie im PDF). */
 
 export const FONT_FILES = {
-  comic: 'fonts/ComicNeue-Italic.ttf',
+  comic: 'fonts/ComicNeue-BoldItalic.ttf',
   wide: 'fonts/Michroma-Regular.ttf',
   sans: 'fonts/OpenSans-Regular.ttf',
   sansItalic: 'fonts/OpenSans-Italic.ttf',
@@ -12,7 +12,7 @@ const EXTRA = new Set('€–—„“”‚‘’…•');
 /** Zeichen, die die Schriften sicher darstellen: Latin-1 plus gängige Satzzeichen. */
 export function isSupported(ch) {
   const c = ch.codePointAt(0);
-  return (c >= 0x20 && c <= 0x7e) || (c >= 0xa0 && c <= 0xff) || EXTRA.has(ch);
+  return (c >= 0x20 && c <= 0x7e) || (c >= 0xa0 && c <= 0xff && c !== 0xad) || EXTRA.has(ch);
 }
 
 function toBase64(bytes) {
