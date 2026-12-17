@@ -40,5 +40,5 @@ Bei jedem Push auf `main` veröffentlicht `.github/workflows/pages.yml` die App.
 ## Technik und Schriften
 - Layout: `src/layout.js` (Positionen aus der Vorlage, auf A4 skaliert), Vorschau `src/preview.js`, PDF `src/pdf.js` (jsPDF, lokal in `vendor/`).
 - Grafiken stammen aus `reference/vorlage-alpakaspaziergang.pdf` (`scripts/extract-assets.sh`).
-- Freie Ersatzschriften (SIL OFL): Comic Neue Bold Italic (Titel, Freitext), Michroma (Außenseite, statt „Federation“), Open Sans (Gültigkeitszeile, Terminhinweis).
+- Freie Ersatzschriften (SIL OFL): Comic Neue Bold Italic (Titel, Freitext), Michroma (Außenseite, statt „Federation“), Open Sans Italic (Terminhinweis).
 - Zeichen außerhalb von Latin-1 plus gängiger Satzzeichen (z. B. Emoji) werden aus dem Text entfernt.

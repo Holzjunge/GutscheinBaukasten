@@ -41,3 +41,16 @@ test('isSupported: Umlaute ja, Emoji nein', async () => {
   assert.ok(!isSupported('🙂'));
   assert.ok(!isSupported('\u00AD')); // weicher Trennstrich fehlt in Michroma
 });
+
+test('Außenseite: kein Text ragt über den Seitenrand (echte Schriften)', async () => {
+  const { measure, isSupported } = await createMeasure(jsPDF, loadBinary);
+  const state = { titleChoice: TITLE_OPTIONS[0], titleCustom: '', body: 'x', showAppointment: true,
+    code: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ-1234567890', date: '2023-06-07' };
+  const { pages } = buildLayout(state, measure, isSupported);
+  for (const page of pages) for (const op of page.ops) {
+    if (op.type !== 'text') continue;
+    const w = measure(op.text, op.font, op.size);
+    let [a, b] = op.rotate180 ? [op.x - w, op.x] : op.align === 'center' ? [op.x - w / 2, op.x + w / 2] : [op.x, op.x + w];
+    assert.ok(a >= 0 && b <= page.width, `${op.text}: ${a.toFixed(1)}..${b.toFixed(1)}`);
+  }
+});

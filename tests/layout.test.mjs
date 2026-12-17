@@ -57,7 +57,7 @@ test('Freitext liegt unter dem Titel, Terminhinweis abschaltbar', () => {
 test('Außenseite: feste Texte, Code, Datum, gedreht', () => {
   const p = build().pages[1];
   for (const t of ['BEE TEAM ALPAKAS', '0151 241 831 84', 'info@bee-team.shop', 'www.bee-team.shop',
-    'Gutscheincode:', 'ABC123', 'ausgestellt am:', '07.06.2023', 'Der Gutschein ist 3 Jahre', 'gültig.']) {
+    'Gutscheincode:', 'ABC123', 'ausgestellt am:', '07.06.2023', 'Der Gutschein ist', '3 Jahre gültig.']) {
     assert.ok(texts(p).some(o => o.text === t), t);
   }
   const rotatedCount = texts(p).filter(o => o.rotate180).length;
@@ -65,6 +65,12 @@ test('Außenseite: feste Texte, Code, Datum, gedreht', () => {
   const logo = texts(p).find(o => !o.rotate180);
   assert.equal(logo.text, 'BEE TEAM ALPAKAS');
   assert.ok(logo.y > A4.h / 2);
+});
+
+test('Außenseite: gesamter Block in einer Schrift (Michroma)', () => {
+  const p = build().pages[1];
+  const fonts = new Set(texts(p).map(o => o.font));
+  assert.deepEqual([...fonts], ['wide']);
 });
 
 test('Datum: Format und Rückfall auf heute', () => {

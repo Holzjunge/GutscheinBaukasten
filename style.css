@@ -1,6 +1,5 @@
 @font-face { font-family: gb-comic; src: url(fonts/ComicNeue-BoldItalic.ttf); }
 @font-face { font-family: gb-wide; src: url(fonts/Michroma-Regular.ttf); }
-@font-face { font-family: gb-sans; src: url(fonts/OpenSans-Regular.ttf); }
 @font-face { font-family: gb-sansItalic; src: url(fonts/OpenSans-Italic.ttf); }
 
 :root { --honey: #f5a31a; --brown: #5d4e47; --bg: #fffaf0; }

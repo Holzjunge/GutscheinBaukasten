@@ -3,7 +3,6 @@
 export const FONT_FILES = {
   comic: 'fonts/ComicNeue-BoldItalic.ttf',
   wide: 'fonts/Michroma-Regular.ttf',
-  sans: 'fonts/OpenSans-Regular.ttf',
   sansItalic: 'fonts/OpenSans-Italic.ttf',
 };
 

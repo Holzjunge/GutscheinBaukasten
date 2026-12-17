@@ -19,7 +19,7 @@ if (/^\s*(import|export)\s/m.test(bundle)) throw new Error('import/export übrig
 const files = [
   'assets/innen-header.jpg', 'assets/aussen.jpg',
   'fonts/ComicNeue-BoldItalic.ttf', 'fonts/Michroma-Regular.ttf',
-  'fonts/OpenSans-Regular.ttf', 'fonts/OpenSans-Italic.ttf',
+  'fonts/OpenSans-Italic.ttf',
 ];
 const embedded = Object.fromEntries(files.map((f) => [f, b64(f)]));
 

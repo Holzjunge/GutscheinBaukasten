@@ -37,7 +37,6 @@ const OUT = {
   rows: [64.4, 54.7, 45.1, 35.5, 25.9, 16.0], // Grundlinien der Zeilen 0..5
   headRef: ['BEE TEAM ALPAKAS', 133.17],
   smallRef: ['0151 241 831 84', 100.15],
-  validRef: ['Der Gutschein ist 3 Jahre', 139.72],
   codeMaxWidth: 140,
   logoRef: ['BEE TEAM ALPAKAS', 213.05],
   logoCenterX: 210.1,
@@ -117,7 +116,6 @@ export function buildLayout(state, measure, isSupported) {
   const outOps = [{ type: 'image', src: 'assets/aussen.jpg', x: 0, y: 0, w: A4.w, h: A4.h }];
   const head = sizeFor(measure, 'wide', OUT.headRef);
   const small = sizeFor(measure, 'wide', OUT.smallRef);
-  const valid = sizeFor(measure, 'sans', OUT.validRef);
   const R = (text, anchorX, row, font, size) => T(text, anchorX * sA, OUT.rows[row] * sA, font, size * sA, 'left', true);
 
   outOps.push(R('BEE TEAM ALPAKAS', OUT.leftAnchorX, 0, 'wide', head));
@@ -135,8 +133,9 @@ export function buildLayout(state, measure, isSupported) {
   if (code) outOps.push(R(code, OUT.rightAnchorX, 1, 'wide', codeSize));
   outOps.push(R('ausgestellt am:', OUT.rightAnchorX, 2, 'wide', small));
   outOps.push(R(formatDate(state.date, today), OUT.rightAnchorX, 3, 'wide', small));
-  outOps.push(R('Der Gutschein ist 3 Jahre', OUT.rightAnchorX, 4, 'sans', valid));
-  outOps.push(R('gültig.', OUT.rightAnchorX, 5, 'sans', valid));
+  // Gültigkeit in derselben Schrift wie der übrige Block, auf zwei Zeilen verteilt
+  outOps.push(R('Der Gutschein ist', OUT.rightAnchorX, 4, 'wide', small));
+  outOps.push(R('3 Jahre gültig.', OUT.rightAnchorX, 5, 'wide', small));
 
   const logo = sizeFor(measure, 'wide', OUT.logoRef);
   outOps.push(T('BEE TEAM ALPAKAS', OUT.logoCenterX * sA, OUT.logoBaseline * sA, 'wide', logo * sA, 'center'));
