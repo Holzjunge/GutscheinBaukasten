@@ -43,6 +43,14 @@ try {
 
   assert.deepEqual(network, [], 'Einzeldatei darf nichts aus dem Netz laden');
   assert.deepEqual(errors, []);
+
+  // Ohne JavaScript (z. B. iPhone-Dateivorschau) muss ein verständlicher Hinweis erscheinen
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const p2 = await noJs.newPage();
+  await p2.goto('file://' + file);
+  const body = await p2.innerText('body');
+  assert.match(body, /Vorschau/);
+  assert.match(body, /Chrome oder Safari/);
   console.log('smoke-single ok');
 } finally {
   await browser.close();

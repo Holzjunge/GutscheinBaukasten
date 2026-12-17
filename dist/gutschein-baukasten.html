@@ -22,6 +22,7 @@ input[type=text], input[type=date], select, textarea { font: inherit; padding: 8
 textarea { resize: vertical; }
 button { font: inherit; font-weight: 700; padding: 12px; border: 0; border-radius: 8px; background: var(--honey); color: #fff; cursor: pointer; }
 button:disabled { opacity: .5; cursor: wait; }
+.noscript { margin: 16px 20px; padding: 12px; background: #fde8c8; border-radius: 8px; font-weight: 600; }
 #status { margin: 0; font-size: .85rem; text-align: center; }
 #status.error { color: #b00020; font-weight: 600; }
 #warning { margin: 0; padding: 8px; background: #fde8c8; border-radius: 6px; font-size: .9rem; }
@@ -35,6 +36,7 @@ figcaption { text-align: center; font-size: .85rem; margin-top: 4px; }
 </head>
 <body>
   <header><h1>Gutschein-Baukasten</h1></header>
+  <noscript><p class="noscript">In dieser Vorschau läuft die App nicht, weil sie hier keine Programme ausführen darf. Bitte die Datei in Chrome oder Safari öffnen.</p></noscript>
   <main>
     <form id="form" autocomplete="off" onsubmit="return false">
       <label>Gutschein für
